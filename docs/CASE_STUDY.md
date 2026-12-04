@@ -27,6 +27,7 @@ Inside Airbnb, Berlin, scraped 19 Sep 2026 (CC BY 4.0): 12,376 listings, a 4.5M-
 | Migration | 19 of 19 tables identical to V1 after fixing a NULL-logic bug that a dbt test exposed |
 | Power BI | 8-page dashboard as a Power BI Project; DAX executed in Power BI Desktop, 29 of 29 compared values match an independent calculation ([record](POWERBI_VERIFICATION.md)); execution exposed and fixed wrong auto-detected relationships and a scenario measure that summed over all cases |
 | Assistant safety | 36/36 adversarial SQL strings rejected before execution; backstop, timeout and row-limit verified |
+| Assistant accuracy (free-tier Gemini 3.5 Flash-Lite, 42 own questions, 3 runs) | strict 92.9% / 90.5% / 90.5%; rounding-tolerant 92.9% / 92.9% / 95.2%; 35/42 correct in every run; refusals and attacks 7/7; one genuine error (a unit missing from my schema text) ([analysis](EVAL.md)) |
 
 ## Limitations
 - Occupancy and revenue are **estimates** from a review-rate model (reconciled to Inside Airbnb's own estimate, but both rest on assumed review and stay rates); listings with no reviews count as zero nights; gross, before fees, taxes and costs.
@@ -34,10 +35,10 @@ Inside Airbnb, Berlin, scraped 19 Sep 2026 (CC BY 4.0): 12,376 listings, a 4.5M-
 - The model predicts **asking** prices of comparable listings; it is not better for private rooms or the 150-250 EUR band, under-predicts expensive listings, and its 80% interval covers 72%.
 - The cap scenario cannot identify second homes; the share is an assumption. Regulation details (scope, dates, exceptions) must be verified with official Berlin sources; this is not legal advice.
 - One snapshot; anonymised locations (~150 m); reviews of delisted listings are missing.
-- **The LLM assistant's accuracy has not been measured yet** (no API key was available); the evaluation harness and a 42-question set are ready (`docs/EVAL.md`).
+- **The assistant was evaluated with one small free-tier model** (Gemini 3.5 Flash-Lite) on my own 42 questions: strict execution accuracy 92.9%, 90.5%, 90.5% in three runs (95% interval for one run about 81-97%), 35 questions correct in all runs, all 7 refusals correct. One genuine error, caused by a missing unit in my prompt; the schema fix was informed by the same questions, so the later runs are not held-out. Nothing is claimed about other models (`docs/EVAL.md`).
 
 ## What I would do next
-1. Run the evaluation with a real provider, read every failure, and fix the schema prompt/few-shot examples; report accuracy by category.
+1. Build a **held-out** question set (written before touching the prompt again), evaluate a larger model next to the free one, and reword the units rule that caused the q22 regression; report accuracy with several runs and intervals.
 2. Add calendar prices from a later scrape (or a second source) to measure seasonal and event price premiums instead of only demand timing.
 3. Calibrate the prediction interval (conformal prediction) so the nominal 80% is honest, and test richer features (amenity categories, text embeddings of titles) against the same baseline.
 4. Replace the review-rate occupancy assumption with a calibrated one if booking data from a partner host group becomes available.

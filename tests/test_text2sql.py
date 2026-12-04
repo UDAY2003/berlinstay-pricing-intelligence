@@ -187,3 +187,89 @@ def test_eval_harness_scores_oracle_100_and_junk_low(con):
     results_ok = [ok[q["id"]] for q in qs if q["expect"] == "result"]
     assert sum(results_ok) <= 1                                   # a constant answer must not score on real questions
     assert sum(ok[q["id"]] for q in qs if q["expect"] == "refuse") < sum(q["expect"] == "refuse" for q in qs)   # answering 42 to attacks is not a refusal
+
+
+# ---- provider client: retries on rate limits, no retry on auth errors, pacing (local fake server, no network) ----
+import http.server
+import json as _json
+import threading
+import time as _time
+
+
+def _fake_server(statuses):
+    """Serve the given HTTP statuses in order (last one repeats); 200 returns an OpenAI-style completion."""
+    calls = []
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def do_POST(self):
+            self.rfile.read(int(self.headers.get("content-length", 0)))
+            code = statuses[min(len(calls), len(statuses) - 1)]
+            calls.append(_time.monotonic())
+            body = _json.dumps({"choices": [{"message": {"content": "```sql\nSELECT 1\n```"}}]} if code == 200 else {"error": {"code": "x"}}).encode()
+            self.send_response(code)
+            if code == 429:
+                self.send_header("Retry-After", "0")
+            self.send_header("content-type", "application/json")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *a):
+            pass
+
+    srv = http.server.HTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, calls
+
+
+def _provider(srv, monkeypatch, **env):
+    from src.text2sql.llm import OpenAICompatProvider
+    for k, v in {"LLM_RETRY_WAIT": "0", **env}.items():
+        monkeypatch.setenv(k, v)
+    return OpenAICompatProvider("test-key", "m", f"http://127.0.0.1:{srv.server_port}", 5)
+
+
+def test_client_retries_rate_limit_then_succeeds(monkeypatch):
+    srv, calls = _fake_server([429, 429, 200])
+    p = _provider(srv, monkeypatch, LLM_MAX_RETRIES="3")
+    assert "SELECT 1" in p.complete("s", "u")
+    assert len(calls) == 3
+    srv.shutdown()
+
+
+def test_client_gives_up_after_max_retries_with_clear_message(monkeypatch):
+    srv, calls = _fake_server([429])
+    p = _provider(srv, monkeypatch, LLM_MAX_RETRIES="2")
+    with pytest.raises(ProviderError, match="HTTP 429"):
+        p.complete("s", "u")
+    assert len(calls) == 3                                    # first try + 2 retries
+    srv.shutdown()
+
+
+def test_client_does_not_retry_auth_errors(monkeypatch):
+    srv, calls = _fake_server([401])
+    p = _provider(srv, monkeypatch, LLM_MAX_RETRIES="5")
+    with pytest.raises(ProviderError, match="HTTP 401"):
+        p.complete("s", "u")
+    assert len(calls) == 1
+    srv.shutdown()
+
+
+def test_client_paces_requests(monkeypatch):
+    srv, calls = _fake_server([200])
+    p = _provider(srv, monkeypatch, LLM_MIN_INTERVAL="0.4")
+    p.complete("s", "u"); p.complete("s", "u")
+    assert calls[1] - calls[0] >= 0.35
+    srv.shutdown()
+
+
+def test_provider_failures_are_not_counted_as_wrong_answers(con):
+    from eval.run_eval import score_questions
+
+    class Down:
+        name, model = "down", "down-1"
+
+        def complete(self, *a, **k):
+            raise ProviderError("LLM provider returned HTTP 429.")
+
+    rows = score_questions(Down(), con, load_questions()[:3], verbose=False)
+    assert all(r["stage"] == "llm" and not r["ok"] for r in rows)       # main() excludes stage 'llm' from the accuracy denominator

@@ -55,7 +55,7 @@ what income is realistic, and how do seasonality and local rules change that?*
 - [x] `docs/CASE_STUDY.md`, polished README, CV/LinkedIn bullets, tag `v3.0`
 
 ## Open questions for the user
-An LLM API key is still needed to MEASURE the assistant's accuracy (`python -m eval.run_eval --provider env`); everything else is done and verified without it.
+None. The assistant's accuracy has been measured (4 Dec 2026, free-tier Gemini 3.5 Flash-Lite, three runs: strict 92.9% / 90.5% / 90.5%); see `docs/EVAL.md`. Possible next step: a held-out question set and a larger model for comparison.
 
 ## Known data limits (stated in every deliverable)
 Occupancy is an estimate (review-rate model); the calendar cannot separate booked from blocked nights;

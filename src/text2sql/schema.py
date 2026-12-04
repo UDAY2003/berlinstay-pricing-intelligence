@@ -24,7 +24,7 @@ fact_listing(listing_id FK, neighbourhood_key FK, host_type_key FK, price_eur DO
   est_revenue_low, est_revenue_base, est_revenue_high (ESTIMATED gross annual revenue EUR = nights x price))
 fact_review_month(listing_id FK, month_start DATE, n_reviews INT)           -- reviews per listing per month (demand proxy), 2015-2026; 2026-09 is partial
 fact_availability_week(week_start DATE, neighbourhood_key FK, room_type, listing_days INT, unavailable_days INT)   -- forward calendar 2026-09-19..2027-09-19; unavailable = booked OR blocked; no prices
-fact_price_gap(listing_id FK, price_eur, pred_price_model, pred_price_baseline, gap_eur, gap_pct, pricing_position)  -- asking price vs model prediction (out-of-fold)
+fact_price_gap(listing_id FK, price_eur, pred_price_model, pred_price_baseline, gap_eur, gap_pct, pricing_position)  -- asking price vs model prediction (out-of-fold); gap_eur in EUR, gap_pct in PERCENT units (27.8 means 27.8%, so 'more than 20% above' is gap_pct > 20)
 dim_date(date_key INT PK, date DATE, year, quarter, month, month_name, month_start DATE, week_start DATE, iso_day_of_week, is_weekend, season, is_summer, is_christmas_window, event_name, event_is_indicative)
 
 Rules:
@@ -32,6 +32,7 @@ Rules:
 - BENCHMARK POPULATION: unless the question asks about all/inactive/mid-term listings, filter dim_listing.is_benchmark = TRUE for price, revenue and occupancy questions (priced, short-stay, price 10-1000 EUR).
 - Use MEDIAN(x) for 'typical' price/revenue (prices are skewed). All occupancy/revenue columns are estimates.
 - There is NO calendar price and NO host name/id in the data. If a question cannot be answered from these tables, answer with exactly: SELECT 'cannot be answered from the available data' AS message
+- Units: est_occupancy_rate_base is a FRACTION (0-1). When a question asks for a share, percentage or percent, return it on a 0-100 percent scale (for example 27.8), not as a 0-1 fraction.
 - Output ONE DuckDB SELECT statement only (CTEs allowed). No comments, no explanations. Add ORDER BY and LIMIT where sensible (max 200 rows).
 """.strip()
 

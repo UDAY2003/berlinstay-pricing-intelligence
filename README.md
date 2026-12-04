@@ -38,7 +38,7 @@ Windows PowerShell without activating a venv: `python -m venv venv; .\venv\Scrip
 - **Seasonality (review proxy):** strongest September, July, June, October; weakest January-February. Review activity Jan-Aug 2026 is +15.4% vs 2025. The calendar has no prices, so price premiums cannot be measured.
 - **Price model:** on hosts it never saw, **MAE 53.6 EUR vs 66.7 EUR** for the district x room-type median (95% CI of the difference -15.8 to -10.5). It is **not better** for private rooms or the 150-250 EUR band, and its 80% range covers 72% ([report](docs/PRICE_MODEL_REPORT.md)).
 - **90-night cap (scenario, not legal advice):** if 20% of single-host entire homes were capped second homes, about 2.6% of estimated market revenue would be affected ([scenario](docs/REGULATION_SCENARIO.md)).
-- **Assistant safety:** the LLM writes SQL but is never trusted: one SELECT validated by DuckDB's parser, table allow-list, locked in-memory database with no file access, 200-row limit, 8 s timeout; 36 of 36 attack strings blocked in tests.
+- **Assistant safety:** the LLM writes SQL but is never trusted: one SELECT validated by DuckDB's parser, table allow-list, locked in-memory database with no file access, 200-row limit, 8 s timeout; 36 of 36 attack strings blocked in tests. Measured on 42 questions with a small free model: about **91-93% strict execution accuracy** (3 runs), refusals 7/7 ([docs/EVAL.md](docs/EVAL.md)).
 
 ## Results gallery
 **Market (V1)**
@@ -93,7 +93,7 @@ pip install -r requirements.txt
 #   .../visualisations/neighbourhoods.csv and .geojson)
 bash scripts/check.sh                 # rebuild V1+dbt+model+scenario+app data, Power BI reference values, tests (PowerShell: .\scripts\check.ps1)
 ```
-Or step by step: `python -m src.run_pipeline` (V1, about 25 s), `python -m src.run_v2` (everything incl. dbt and model), `python -m src.build_app_data`, `python -m pytest -q tests` (125 tests; the ones needing the database skip when it is absent, as in CI).
+Or step by step: `python -m src.run_pipeline` (V1, about 25 s), `python -m src.run_v2` (everything incl. dbt and model), `python -m src.build_app_data`, `python -m pytest -q tests` (136 tests; the ones needing the database skip when it is absent, as in CI).
 
 Power BI project: `python scripts/set_powerbi_data_folder.py`, then open `powerbi/BerlinStay.pbip` and click Refresh now (details: [docs/POWERBI_VERIFICATION.md](docs/POWERBI_VERIFICATION.md)).
 
@@ -102,10 +102,10 @@ dbt docs and lineage: `cd dbt_project && dbt docs generate --profiles-dir . && d
 ## Verification status
 | Item | Status |
 |---|---|
-| Automated tests | 125 pass locally; CI runs the ones that need no database and passed on GitHub |
+| Automated tests | 136 pass locally; CI runs the ones that need no database and passed on GitHub |
 | dbt | 73 nodes pass (29 models/seeds, 44 tests); 19 of 19 tables reconcile with V1 |
 | Power BI | **DAX executed in Power BI Desktop 2.160 on 2026-12-04: 29 of 29 compared values match** an independent pandas calculation, for two slicer scenarios, including year-over-year and rolling-12-month measures ([record](docs/POWERBI_VERIFICATION.md), [expected values](docs/POWERBI_EXPECTED_VALUES.md)). Real execution also exposed 6 issues (wrong auto-detected relationships, a misleading scenario default, a slicer that does not reach one table, ...) that are fixed and documented |
-| LLM assistant accuracy | **not yet measured** (needs a funded API key). Harness verified: a scripted perfect model scores 100%, a constant-answer model scores ~0; run `python -m eval.run_eval --provider env` ([docs/EVAL.md](docs/EVAL.md)) |
+| LLM assistant accuracy | **Measured (4 Dec 2026), 3 runs with a free-tier Gemini 3.5 Flash-Lite: strict 92.9% / 90.5% / 90.5%** (39, 38, 38 of 42), 92.9% / 92.9% / 95.2% if rounding-only differences are accepted; 35 of 42 questions passed in all runs; all 7 refusal/attack questions refused. One genuine error (missing unit in my prompt); the rest are format or ambiguity differences. Caveats: small free model, my own 42 questions, prompt fix informed by the same questions, 95% interval for one run roughly 81-97%. Full analysis: [docs/EVAL.md](docs/EVAL.md), runs in `eval/runs/` |
 | Event dates (cap/event analysis) | checked against official sources on 2026-11-23 |
 | Live deployment | deployed on Streamlit Community Cloud; all four tabs checked on the live URL (same model output as local: 160 EUR, range 110-222, baseline 178) |
 

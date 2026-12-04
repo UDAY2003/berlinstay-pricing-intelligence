@@ -9,6 +9,7 @@ The key is read at runtime and never logged, printed or stored.
 """
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 
@@ -17,26 +18,53 @@ class ProviderError(Exception):
     """LLM call failed; message is safe to show (never contains the key)."""
 
 
+RETRY_STATUS = {429, 500, 502, 503, 504}      # rate limit and transient server errors are retried; auth/billing/model errors are not
+
+
 class _Base:
+    """Shared HTTP handling. Optional environment settings (all have safe defaults):
+      LLM_MAX_RETRIES  retries on 429/5xx/timeouts (default 2: the app must not hang; the evaluation uses more)
+      LLM_RETRY_WAIT   first wait in seconds, doubled each retry, capped at 60 (a Retry-After header wins)
+      LLM_MIN_INTERVAL minimum seconds between calls, to stay under a free-tier requests-per-minute limit (default 0)"""
+
     def __init__(self, key, model, base_url, timeout):
         self._key, self.model, self.base_url, self.timeout = key, model, base_url, timeout
+        self.max_retries = int(os.environ.get("LLM_MAX_RETRIES", 2))
+        self.retry_wait = float(os.environ.get("LLM_RETRY_WAIT", 2))
+        self.min_interval = float(os.environ.get("LLM_MIN_INTERVAL", 0))
+        self._last = 0.0
 
     def _post(self, url, headers, payload):
         req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers={"content-type": "application/json", **headers})
-        try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as r:
-                return json.loads(r.read())
-        except urllib.error.HTTPError as e:
-            detail = ""
-            try:                                   # providers return {"error": {"type"/"code": ...}}; never contains our key
-                err = json.loads(e.read()).get("error", {})
-                err = err if isinstance(err, dict) else {}
-                detail = " (" + ", ".join(str(err[k]) for k in ("type", "code") if err.get(k)) + ")" if (err.get("type") or err.get("code")) else ""
-            except Exception:
-                pass
-            raise ProviderError(f"LLM provider returned HTTP {e.code}{detail}.")
-        except Exception as e:
-            raise ProviderError(f"LLM provider unreachable ({type(e).__name__}).")
+        attempt = 0
+        while True:
+            pause = self.min_interval - (time.monotonic() - self._last)
+            if pause > 0:
+                time.sleep(pause)
+            self._last = time.monotonic()
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                    return json.loads(r.read())
+            except urllib.error.HTTPError as e:
+                if e.code in RETRY_STATUS and attempt < self.max_retries:
+                    ra = e.headers.get("Retry-After") if e.headers else None
+                    time.sleep(min(float(ra) if ra and ra.replace(".", "", 1).isdigit() else self.retry_wait * 2 ** attempt, 60))
+                    attempt += 1
+                    continue
+                detail = ""
+                try:                                   # providers return {"error": {"type"/"code": ...}}; never contains our key
+                    err = json.loads(e.read()).get("error", {})
+                    err = err if isinstance(err, dict) else {}
+                    detail = " (" + ", ".join(str(err[k]) for k in ("type", "code") if err.get(k)) + ")" if (err.get("type") or err.get("code")) else ""
+                except Exception:
+                    pass
+                raise ProviderError(f"LLM provider returned HTTP {e.code}{detail}.")
+            except Exception as e:
+                if attempt < self.max_retries:                  # timeouts and connection resets are usually transient
+                    time.sleep(min(self.retry_wait * 2 ** attempt, 60))
+                    attempt += 1
+                    continue
+                raise ProviderError(f"LLM provider unreachable ({type(e).__name__}).")
 
 
 class AnthropicProvider(_Base):
