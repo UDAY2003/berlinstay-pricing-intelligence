@@ -36,15 +36,23 @@ def _col_key(s: pd.Series, ordered: bool):
 def results_match(gold: pd.DataFrame, got: pd.DataFrame, ordered: bool) -> bool:
     if got is None or len(gold) != len(got):
         return False
-    gcols = [_col_key(gold[c], ordered) for c in gold.columns]
-    ocols = [_col_key(got[c], ordered) for c in got.columns]
+    # 1) every gold column must appear in the answer with the same values (order ignored, extra columns tolerated)
+    gcols = [_col_key(gold[c], False) for c in gold.columns]
+    ocols = [_col_key(got[c], False) for c in got.columns]
     pool = list(ocols)
     for g in gcols:
         if g in pool:
             pool.remove(g)
         else:
             return False
-    return True
+    if not ordered:
+        return True
+    # 2) when the question asks for an order, the ORDER KEY column must come in the same sequence. Key = first numeric column of the
+    #    gold result (else the first column). Rows that tie on the key may appear in any order: SQL does not define tie order, so a
+    #    correct answer must not be marked wrong for it (this made the oracle test fail on a different machine before).
+    key = next((c for c in gold.columns if pd.api.types.is_numeric_dtype(gold[c]) and not pd.api.types.is_bool_dtype(gold[c])), gold.columns[0])
+    seq = _col_key(gold[key], True)
+    return any(_col_key(got[c], True) == seq for c in got.columns)
 
 
 def is_refusal(ans) -> bool:

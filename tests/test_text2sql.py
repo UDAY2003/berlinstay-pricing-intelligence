@@ -139,6 +139,15 @@ def test_eval_scoring_rules():
     assert not results_match(gold, pd.DataFrame({"x": [1.0], "y": ["a"]}), ordered=False)
 
 
+def test_ordered_scoring_ignores_tie_order_but_not_real_order():
+    """q34 has tied values (two districts with the same median gap): a correct answer must not fail because tie rows come in another order."""
+    gold = pd.DataFrame({"district": ["A", "B", "C", "D"], "gap": [-0.1, -2.4, -2.4, -9.0]})
+    tie_swapped = pd.DataFrame({"district": ["A", "C", "B", "D"], "gap": [-0.1, -2.4, -2.4, -9.0]})
+    wrong_order = pd.DataFrame({"district": ["D", "B", "C", "A"], "gap": [-9.0, -2.4, -2.4, -0.1]})
+    assert results_match(gold, tie_swapped, ordered=True)
+    assert not results_match(gold, wrong_order, ordered=True)
+
+
 def test_eval_set_size_and_gold_sql_safe(con):
     qs = load_questions()
     assert len(qs) >= 30 and len({q["id"] for q in qs}) == len(qs)
