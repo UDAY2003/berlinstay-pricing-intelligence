@@ -1,0 +1,4 @@
+expression DataFolder = "C:\path\to\berlinstay-pricing-intelligence\powerbi\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 6f1c2a7e-3b54-4d0a-9c3e-2f6a8d1b7c40
+
+	annotation PBI_ResultType = Text

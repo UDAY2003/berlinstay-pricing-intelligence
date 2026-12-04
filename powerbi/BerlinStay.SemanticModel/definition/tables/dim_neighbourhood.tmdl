@@ -1,0 +1,40 @@
+table dim_neighbourhood
+	lineageTag: 0734f9c8-a1ac-4578-8f7e-3cafc10b1493
+
+	column neighbourhood_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 2171d8c0-7c2f-4d2c-8cd6-a6bf102364ee
+		summarizeBy: sum
+		sourceColumn: neighbourhood_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column district
+		dataType: string
+		lineageTag: 32f1166c-56c5-4758-99fe-053658d2a152
+		summarizeBy: none
+		sourceColumn: district
+
+		annotation SummarizationSetBy = Automatic
+
+	column neighbourhood
+		dataType: string
+		lineageTag: 219a553b-d4e7-4224-8c6d-a4ebf77691dc
+		summarizeBy: none
+		sourceColumn: neighbourhood
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_neighbourhood = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_neighbourhood.csv"),[Delimiter=",", Columns=3, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"neighbourhood_key", Int64.Type}, {"district", type text}, {"neighbourhood", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

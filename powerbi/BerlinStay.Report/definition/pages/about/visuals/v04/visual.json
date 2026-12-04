@@ -1,0 +1,139 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "v04",
+  "position": {
+    "x": 40,
+    "y": 150,
+    "z": 3,
+    "height": 470,
+    "width": 900,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "textbox",
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Data and definitions",
+                    "textStyle": {
+                      "fontSize": "22pt",
+                      "fontWeight": "bold",
+                      "color": "#1f2933"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Source: Inside Airbnb, Berlin, scraped 19 Sep 2026, licence CC BY 4.0 (insideairbnb.com). Not affiliated with Airbnb.",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "color": "#1f2933"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Benchmark population: priced, average minimum stay under 28 nights, price 10-1,000 EUR (6,456 of 12,376 listings).",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "color": "#1f2933"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Estimates: nights = min(255, reviews LTM / review rate x max(min stay, avg stay)); low / base / high use review rate 0.6 / 0.5 / 0.4 and average stay 4.0 / 6.3 / 6.3. Base reproduces Inside Airbnb's own estimate for 98.4% of listings.",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "color": "#1f2933"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Model: LightGBM price model compared with a district x room-type median on hosts it never saw (MAE 53.6 vs 66.7 EUR).",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "color": "#1f2933"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Every measure on these pages was checked against an independent pandas calculation (docs/POWERBI_EXPECTED_VALUES.md); 29 of 29 values matched in Power BI Desktop.",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "color": "#1f2933"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

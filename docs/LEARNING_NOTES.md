@@ -176,3 +176,14 @@ One entry per major step: what we did, why, the key concept, a short plain expla
 - **Concept:** data contracts need content tests (not_null on attributes, accepted values), and fresh eyes (a new consumer) find old bugs.
 - **Interview Q:** *"Tell me about a bug you found late."* **A:** "A blank trailing CSV row became a dimension member. It never affected the numbers because joins ignored it, but a UI exposed it. I fixed it upstream, added tests for the whole class of problem, and documented it in the changelog."
 - **Where:** `sql/02_dimensions.sql`, `dbt_project/models/staging/stg_neighbourhoods.sql`, `CHANGELOG.md`.
+
+---
+## Power BI as code
+
+### 25. Verify the BI layer like software: scripted model, executed DAX, independent reference
+- **What/why:** The 30 DAX measures were loaded through TMDL view from a script generated from the guide's own DAX blocks (no retyping), evaluated with one DAX query, and compared with a pandas reimplementation of each measure's filter context. 29 of 29 values matched. Running it for real also found issues no desk-check would: Power BI's auto-detected relationships were wrong, a scenario card summed over six scenarios (16.59 instead of 4.26), and a slicer did not reach one table.
+- **Concept:** semantic model (tables, relationships, measures) vs report (pages, visuals); TMDL and PBIR as text formats that can be version-controlled, generated and tested; filter context (`CALCULATE`, `ALL`, `SELECTEDVALUE`); independent verification of a calculation layer.
+- **Plain explanation:** A dashboard number is only trustworthy if a second, independent calculation gives the same answer. Treating the model and report as text files lets you diff them, generate them, and test them (every field a visual uses must exist in the model).
+- **Interview Q:** *"How do you make sure a Power BI dashboard is correct?"* **A:** "I recompute every measure outside Power BI for a no-filter case and a sliced case, run the measures with a DAX query inside the model, and compare programmatically. I keep the model and report as PBIP/TMDL/PBIR text so changes are reviewable, and I test that every visual's fields exist."
+- **Interview Q:** *"What is a common DAX mistake you hit?"* **A:** "Relying on the default aggregation when no slicer is selected: a measure that sums a scenario table returned the sum over all scenarios. I made the default explicit with `SELECTEDVALUE(..., default)` and an explicit-filter measure for the headline card."
+- **Where:** `powerbi/BerlinStay.pbip`, `powerbi/model_scripts/`, `scripts/build_powerbi_report.py`, `docs/POWERBI_VERIFICATION.md`, `tests/test_powerbi_project.py`.

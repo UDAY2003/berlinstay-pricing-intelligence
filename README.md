@@ -59,7 +59,15 @@ Windows PowerShell without activating a venv: `python -m venv venv; .\venv\Scrip
 **Data model, lineage and tests**
 - dbt lineage diagram (generated from the real manifest, renders on GitHub): [docs/DBT_LINEAGE.md](docs/DBT_LINEAGE.md); table grain and keys: [docs/DATA_MODEL.md](docs/DATA_MODEL.md); V1 vs dbt reconciliation: [docs/V1_V2_RECONCILIATION.md](docs/V1_V2_RECONCILIATION.md).
 - Committed result tables: [reports/](reports/README.md) (all 11 SQL answers, model metrics, scenario tables). Executed EDA notebook: [notebooks/01_eda.ipynb](notebooks/01_eda.ipynb).
-- **Power BI:** the dashboard is built from `powerbi/` using [docs/POWERBI_GUIDE.md](docs/POWERBI_GUIDE.md); dashboard screenshots are not part of this repo yet.
+- **Power BI:** an 8-page dashboard as a version-controlled Power BI Project ([`powerbi/BerlinStay.pbip`](powerbi/BerlinStay.pbip), PDF: [`powerbi/BerlinStay_Dashboard.pdf`](powerbi/BerlinStay_Dashboard.pdf)); build guide: [docs/POWERBI_GUIDE.md](docs/POWERBI_GUIDE.md); DAX verification: [docs/POWERBI_VERIFICATION.md](docs/POWERBI_VERIFICATION.md).
+
+### Power BI dashboard (executed in Power BI Desktop; 29 of 29 measure values verified)
+| | |
+|---|---|
+| ![Market overview](docs/img/pbi_01_market.png)<br>**Market overview:** 6,456 benchmark listings, median 150.16 EUR, supply and price by district. | ![Price explorer](docs/img/pbi_02_price.png)<br>**Price explorer:** median by district x room type, P25-P75 spread, guest capacity. |
+| ![Occupancy and revenue](docs/img/pbi_03_revenue.png)<br>**Occupancy and revenue (estimates):** low / base / high scenarios, price vs nights. | ![Seasonality and events](docs/img/pbi_04_season.png)<br>**Seasonality and events:** review-based index, forward calendar, event uplifts. |
+| ![Supply and hosts](docs/img/pbi_05_hosts.png)<br>**Supply and hosts:** share of listings vs revenue by host size, review growth. | ![Pricing gaps](docs/img/pbi_06_gaps.png)<br>**Pricing gaps (V2):** asking price vs model prediction, 27.8% above / 27.7% below. |
+| ![Scenario](docs/img/pbi_07_scenario.png)<br>**Scenario (V2):** 90-night cap, 4.26 EUR m at an assumed 20% share (base, no re-booking). | ![About](docs/img/pbi_08_about.png)<br>**About:** definitions, estimates, known limits. |
 
 ## Architecture
 ```mermaid
@@ -85,16 +93,18 @@ pip install -r requirements.txt
 #   .../visualisations/neighbourhoods.csv and .geojson)
 bash scripts/check.sh                 # rebuild V1+dbt+model+scenario+app data, Power BI reference values, tests (PowerShell: .\scripts\check.ps1)
 ```
-Or step by step: `python -m src.run_pipeline` (V1, about 25 s), `python -m src.run_v2` (everything incl. dbt and model), `python -m src.build_app_data`, `python -m pytest -q tests` (117 tests; the ones needing the database skip when it is absent, as in CI).
+Or step by step: `python -m src.run_pipeline` (V1, about 25 s), `python -m src.run_v2` (everything incl. dbt and model), `python -m src.build_app_data`, `python -m pytest -q tests` (124 tests; the ones needing the database skip when it is absent, as in CI).
+
+Power BI project: `python scripts/set_powerbi_data_folder.py`, then open `powerbi/BerlinStay.pbip` and click Refresh now (details: [docs/POWERBI_VERIFICATION.md](docs/POWERBI_VERIFICATION.md)).
 
 dbt docs and lineage: `cd dbt_project && dbt docs generate --profiles-dir . && dbt docs serve --profiles-dir .`
 
 ## Verification status
 | Item | Status |
 |---|---|
-| Automated tests | 117 pass locally; CI runs the ones that need no database and passed on GitHub |
+| Automated tests | 124 pass locally; CI runs the ones that need no database and passed on GitHub |
 | dbt | 73 nodes pass (29 models/seeds, 44 tests); 19 of 19 tables reconcile with V1 |
-| Power BI guide | **DAX not executed** (Power BI not available when this was built). Every one of the 30 measures has a pandas reference value ([docs/POWERBI_EXPECTED_VALUES.md](docs/POWERBI_EXPECTED_VALUES.md)) and tests keep guide and values in sync |
+| Power BI | **DAX executed in Power BI Desktop 2.160 on 2026-12-04: 29 of 29 compared values match** an independent pandas calculation, for two slicer scenarios, including year-over-year and rolling-12-month measures ([record](docs/POWERBI_VERIFICATION.md), [expected values](docs/POWERBI_EXPECTED_VALUES.md)). Real execution also exposed 6 issues (wrong auto-detected relationships, a misleading scenario default, a slicer that does not reach one table, ...) that are fixed and documented |
 | LLM assistant accuracy | **not yet measured** (needs a funded API key). Harness verified: a scripted perfect model scores 100%, a constant-answer model scores ~0; run `python -m eval.run_eval --provider env` ([docs/EVAL.md](docs/EVAL.md)) |
 | Event dates (cap/event analysis) | checked against official sources on 2026-11-23 |
 | Live deployment | deployed on Streamlit Community Cloud; all four tabs checked on the live URL (same model output as local: 160 EUR, range 110-222, baseline 178) |

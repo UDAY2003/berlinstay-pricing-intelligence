@@ -1,0 +1,101 @@
+table scenario_cap_by_district_base_20pct
+	lineageTag: 638b6a31-aa38-40c7-9e40-b021e0ea57dc
+
+	column share_second_homes
+		dataType: double
+		lineageTag: 0b2e652d-5d9a-43d5-980c-82b2f98a5b8e
+		summarizeBy: sum
+		sourceColumn: share_second_homes
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column district
+		dataType: string
+		lineageTag: 5534aaa7-4e95-43aa-b7cb-fbb757f428ea
+		summarizeBy: none
+		sourceColumn: district
+
+		annotation SummarizationSetBy = Automatic
+
+	column pool_listings
+		dataType: int64
+		formatString: 0
+		lineageTag: 1f1ad70d-dfb6-486c-9030-e4059f71a41c
+		summarizeBy: sum
+		sourceColumn: pool_listings
+
+		annotation SummarizationSetBy = Automatic
+
+	column pool_over_cap_pct
+		dataType: double
+		lineageTag: 76a58d7b-4e22-48d7-9907-1c516f915483
+		summarizeBy: sum
+		sourceColumn: pool_over_cap_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column lost_nights
+		dataType: double
+		lineageTag: a787c4d9-a1c1-48a1-afaf-3baaa4afb9cc
+		summarizeBy: sum
+		sourceColumn: lost_nights
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column lost_revenue
+		dataType: double
+		lineageTag: 53674f5d-2df6-4366-bee1-42ed10e83393
+		summarizeBy: sum
+		sourceColumn: lost_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column absorbed_nights
+		dataType: int64
+		formatString: 0
+		lineageTag: 09f78906-4bb8-4e12-9bfd-9bba776fb075
+		summarizeBy: sum
+		sourceColumn: absorbed_nights
+
+		annotation SummarizationSetBy = Automatic
+
+	column net_lost_nights
+		dataType: double
+		lineageTag: 8d683634-a8f0-405d-8886-b315bc0522d7
+		summarizeBy: sum
+		sourceColumn: net_lost_nights
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column net_lost_revenue
+		dataType: double
+		lineageTag: b09e8505-ea1c-4395-9d42-331d7281c8ee
+		summarizeBy: sum
+		sourceColumn: net_lost_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition scenario_cap_by_district_base_20pct = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "scenario_cap_by_district_base_20pct.csv"),[Delimiter=",", Columns=9, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"share_second_homes", type number}, {"district", type text}, {"pool_listings", Int64.Type}, {"pool_over_cap_pct", type number}, {"lost_nights", type number}, {"lost_revenue", type number}, {"absorbed_nights", Int64.Type}, {"net_lost_nights", type number}, {"net_lost_revenue", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

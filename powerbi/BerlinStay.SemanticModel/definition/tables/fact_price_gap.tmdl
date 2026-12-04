@@ -1,0 +1,82 @@
+table fact_price_gap
+	lineageTag: 8d52d3fb-a865-4dac-9347-648dd5222c18
+
+	column listing_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 0479a306-a9e2-4696-bba9-d0cbde15f27b
+		summarizeBy: sum
+		sourceColumn: listing_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column price_eur
+		dataType: double
+		lineageTag: 682259a6-f4a5-4f83-8ccc-239071b153d2
+		summarizeBy: sum
+		sourceColumn: price_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pred_price_model
+		dataType: double
+		lineageTag: 25e25989-6b6f-4efa-a913-9cae00e69626
+		summarizeBy: sum
+		sourceColumn: pred_price_model
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pred_price_baseline
+		dataType: double
+		lineageTag: 10331b98-573d-4458-80bf-1320079c69f9
+		summarizeBy: sum
+		sourceColumn: pred_price_baseline
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gap_eur
+		dataType: double
+		lineageTag: a3150aa5-80e0-4e21-a38b-ea960036d1bf
+		summarizeBy: sum
+		sourceColumn: gap_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gap_pct
+		dataType: double
+		lineageTag: 78b7f913-85aa-4440-a70a-90bd892ff7c5
+		summarizeBy: sum
+		sourceColumn: gap_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pricing_position
+		dataType: string
+		lineageTag: 7e3ab2db-6599-4e29-b386-e73ef0708613
+		summarizeBy: none
+		sourceColumn: pricing_position
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_price_gap = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_price_gap.csv"),[Delimiter=",", Columns=7, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"listing_id", Int64.Type}, {"price_eur", type number}, {"pred_price_model", type number}, {"pred_price_baseline", type number}, {"gap_eur", type number}, {"gap_pct", type number}, {"pricing_position", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "BerlinStay"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "41fb6e9f-b68f-44c9-871d-4e7f8168898b"
+  }
+}

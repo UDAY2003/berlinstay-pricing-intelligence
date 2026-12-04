@@ -1,0 +1,50 @@
+table dim_host_type
+	lineageTag: c62f7c8e-bee9-4e4b-bfab-424f5fd7803f
+
+	column host_type_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 210fe955-e4b4-47d3-bfca-53fc96c30ee6
+		summarizeBy: sum
+		sourceColumn: host_type_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column host_type
+		dataType: string
+		lineageTag: e0510bda-90b6-449d-abfe-e204818fb17e
+		summarizeBy: none
+		sourceColumn: host_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column min_listings
+		dataType: int64
+		formatString: 0
+		lineageTag: 646cfef0-b9a0-4816-97ee-82587c23c8c4
+		summarizeBy: sum
+		sourceColumn: min_listings
+
+		annotation SummarizationSetBy = Automatic
+
+	column max_listings
+		dataType: int64
+		formatString: 0
+		lineageTag: 7ed29441-b990-4fa2-8cb0-88daf32dc157
+		summarizeBy: sum
+		sourceColumn: max_listings
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_host_type = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_host_type.csv"),[Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"host_type_key", Int64.Type}, {"host_type", type text}, {"min_listings", Int64.Type}, {"max_listings", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,168 @@
+table dim_date
+	lineageTag: ec13d342-94cd-4741-bfdc-ea7c21f8b84d
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: c14223d3-1552-4327-a86e-d1653b51aafb
+		summarizeBy: sum
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 3bdc1c56-6fe0-4bf3-ac20-45d5a4c21a1e
+		summarizeBy: none
+		sourceColumn: date
+
+		variation Variation
+			isDefault
+			relationship: 594c2f24-66a3-47c0-bb7f-9d33761b5ceb
+			defaultHierarchy: LocalDateTable_c20b1d4c-e494-436f-90d9-cf486f2e465a.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 4fcb8de2-b195-41c3-bb5d-d320f9647a2e
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 0259d645-2fa9-4b54-aa0d-fef8e3a6eecf
+		summarizeBy: sum
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: int64
+		formatString: 0
+		lineageTag: 4c4ed210-a968-4b58-8f3c-750f8e4cb097
+		summarizeBy: sum
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		dataType: string
+		lineageTag: 95567c6b-1ccf-41d4-8c35-1f772b4aff94
+		summarizeBy: none
+		sourceColumn: month_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: d14359c7-f498-4094-9429-f83702cb323f
+		summarizeBy: none
+		sourceColumn: month_start
+
+		variation Variation
+			isDefault
+			relationship: 15431b99-4476-4694-a8df-d4a87d603716
+			defaultHierarchy: LocalDateTable_2c6a4af0-335f-45d2-b1d8-248ee8cd664d.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column week_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ab70a9b6-dace-4881-a6b2-0ee8524e0bf6
+		summarizeBy: none
+		sourceColumn: week_start
+
+		variation Variation
+			isDefault
+			relationship: 64830fd9-adb8-4be1-8139-b07e7014959f
+			defaultHierarchy: LocalDateTable_03504b96-9014-47a1-971a-8e8fe82c5e3d.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column iso_day_of_week
+		dataType: int64
+		formatString: 0
+		lineageTag: 33e71fa1-277d-48a9-934f-75b6743c75d3
+		summarizeBy: sum
+		sourceColumn: iso_day_of_week
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: f38a6533-f86b-402d-b8e6-869fdd06a5a7
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column season
+		dataType: string
+		lineageTag: 83697a12-ed55-44a5-86b6-ac989b18ef0f
+		summarizeBy: none
+		sourceColumn: season
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_summer
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 5ad42c14-138c-44c5-b8f1-1b9b9d63b817
+		summarizeBy: none
+		sourceColumn: is_summer
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_christmas_window
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 10ccb8ab-b353-473d-9061-74bc78fa2ff1
+		summarizeBy: none
+		sourceColumn: is_christmas_window
+
+		annotation SummarizationSetBy = Automatic
+
+	column event_name
+		dataType: string
+		lineageTag: d2d03d06-875b-48eb-abac-0ea0205407d4
+		summarizeBy: none
+		sourceColumn: event_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column event_is_indicative
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 1218f27b-c650-4e7d-9e87-5c3fbf927a61
+		summarizeBy: none
+		sourceColumn: event_is_indicative
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_date.csv"),[Delimiter=",", Columns=15, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"date_key", Int64.Type}, {"date", type date}, {"year", Int64.Type}, {"quarter", Int64.Type}, {"month", Int64.Type}, {"month_name", type text}, {"month_start", type date}, {"week_start", type date}, {"iso_day_of_week", Int64.Type}, {"is_weekend", type logical}, {"season", type text}, {"is_summer", type logical}, {"is_christmas_window", type logical}, {"event_name", type text}, {"event_is_indicative", type logical}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

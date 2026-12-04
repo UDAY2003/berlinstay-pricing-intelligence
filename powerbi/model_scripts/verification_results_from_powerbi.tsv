@@ -1,0 +1,30 @@
+Measure	A_no_slicer	B_entire_home_Mitte
+All Listings	12376	1973
+Benchmark Listings	6456	1096
+Benchmark Share %	0.5216548157724629	0.555499239736442
+Median Price	150.16	205
+Price P25	100	148.4575
+Price P75	225.7525	284
+Median Est. Revenue (Base)	19632.5	31875.5
+Median Est. Revenue (Low)	12701	20797
+Median Est. Revenue (High)	21867.5	33660
+Median Est. Nights	164	202
+Avg Est. Occupancy %	0.4601295202952025	0.49327625523012564
+Zero-Review Share %	0.11849442379182157	0.12773722627737227
+Price Index vs City	1	1.132596685082873
+Total Est. Revenue (EUR m)	166.018157	38.645053
+Revenue Share %	1	0.2788285166353359
+Registration-Number Share %	0.44872986369268897	0.3686131386861314
+Median Predicted Price	155.2	197.4
+Median Gap EUR	-3.6	-0.9
+Median Gap %	-2.6	-0.55
+Share Priced Above Model %	0.2780359355638166	0.2947080291970803
+Share Priced Below Model %	0.2771065675340768	0.26094890510948904
+Model MAE EUR	54.838785625774506	67.92089416058394
+Baseline MAE EUR	68.96593711276321	87.50461678832117
+Reviews (Jul 2026)	14790	2663
+Reviews Prior Year (Jul 2025)	12709	2347
+Reviews YoY % (Jul 2026)	0.1637422299158077	0.13463996591393268
+Reviews Rolling 12M (sum, to Jul 2026)	137189	25831
+Unavailable % (forward, all weeks)	0.4061375556293957	0.3935131486851315
+Scenario Lost Revenue EUR m (20%, base, no displacement)	4.261571808	

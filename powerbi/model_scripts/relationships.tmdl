@@ -1,0 +1,37 @@
+createOrReplace
+
+	relationship rel_factlisting_neighbourhood
+		fromColumn: fact_listing.neighbourhood_key
+		toColumn: dim_neighbourhood.neighbourhood_key
+
+	relationship rel_factlisting_hosttype
+		fromColumn: fact_listing.host_type_key
+		toColumn: dim_host_type.host_type_key
+
+	relationship rel_factlisting_dimlisting
+		fromCardinality: one
+		crossFilteringBehavior: bothDirections
+		fromColumn: fact_listing.listing_id
+		toColumn: dim_listing.listing_id
+
+	relationship rel_reviewmonth_dimlisting
+		fromColumn: fact_review_month.listing_id
+		toColumn: dim_listing.listing_id
+
+	relationship rel_reviewmonth_date
+		fromColumn: fact_review_month.month_start
+		toColumn: dim_date.date
+
+	relationship rel_availweek_neighbourhood
+		fromColumn: fact_availability_week.neighbourhood_key
+		toColumn: dim_neighbourhood.neighbourhood_key
+
+	relationship rel_availweek_date
+		fromColumn: fact_availability_week.week_start
+		toColumn: dim_date.date
+
+	relationship rel_pricegap_dimlisting
+		fromCardinality: one
+		crossFilteringBehavior: bothDirections
+		fromColumn: fact_price_gap.listing_id
+		toColumn: dim_listing.listing_id

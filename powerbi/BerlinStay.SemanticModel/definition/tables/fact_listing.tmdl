@@ -1,0 +1,326 @@
+table fact_listing
+	lineageTag: 33295421-3cf6-4b3e-acf3-7f2de793a7ff
+
+	column listing_id
+		dataType: int64
+		formatString: 0
+		lineageTag: db1bbcbc-b34b-4bd5-b1fe-26ee4e8d2d6a
+		summarizeBy: sum
+		sourceColumn: listing_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column neighbourhood_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 4b62c696-1797-4a19-ad54-4c57168e291a
+		summarizeBy: sum
+		sourceColumn: neighbourhood_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column host_type_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 3cc58272-a88f-4122-b4bc-d399f69245c8
+		summarizeBy: sum
+		sourceColumn: host_type_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column snapshot_date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: c795b1a4-155a-4421-a647-81bf52189e9c
+		summarizeBy: sum
+		sourceColumn: snapshot_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column price_eur
+		dataType: double
+		lineageTag: 31eee4cd-f804-4939-84f4-9f33001613fb
+		summarizeBy: sum
+		sourceColumn: price_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column price_raw
+		dataType: double
+		lineageTag: d6cf5832-5341-437a-9ec2-461d6b42a2db
+		summarizeBy: sum
+		sourceColumn: price_raw
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column minimum_nights
+		dataType: int64
+		formatString: 0
+		lineageTag: fae02ad9-29e2-4801-82df-426a662fb0ef
+		summarizeBy: sum
+		sourceColumn: minimum_nights
+
+		annotation SummarizationSetBy = Automatic
+
+	column maximum_nights
+		dataType: int64
+		formatString: 0
+		lineageTag: aa24fe0f-07de-4982-a172-2549b6c2ee94
+		summarizeBy: sum
+		sourceColumn: maximum_nights
+
+		annotation SummarizationSetBy = Automatic
+
+	column minimum_nights_avg_ntm
+		dataType: double
+		lineageTag: fed95da9-6816-4932-86e8-c9d5c86d5e1b
+		summarizeBy: sum
+		sourceColumn: minimum_nights_avg_ntm
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column availability_30
+		dataType: int64
+		formatString: 0
+		lineageTag: baceb87c-8561-458c-bfb8-d15c1f6dc69f
+		summarizeBy: sum
+		sourceColumn: availability_30
+
+		annotation SummarizationSetBy = Automatic
+
+	column availability_60
+		dataType: int64
+		formatString: 0
+		lineageTag: 0a423d47-327d-4b5c-87c2-695d7b38a3be
+		summarizeBy: sum
+		sourceColumn: availability_60
+
+		annotation SummarizationSetBy = Automatic
+
+	column availability_90
+		dataType: int64
+		formatString: 0
+		lineageTag: c9811743-2c64-4b9b-801c-e116954eae47
+		summarizeBy: sum
+		sourceColumn: availability_90
+
+		annotation SummarizationSetBy = Automatic
+
+	column availability_365
+		dataType: int64
+		formatString: 0
+		lineageTag: a6a1c891-e42d-4369-887c-10b7f4a4a51e
+		summarizeBy: sum
+		sourceColumn: availability_365
+
+		annotation SummarizationSetBy = Automatic
+
+	column number_of_reviews
+		dataType: int64
+		formatString: 0
+		lineageTag: b12bb0b4-f521-446a-95f6-d8412005628c
+		summarizeBy: sum
+		sourceColumn: number_of_reviews
+
+		annotation SummarizationSetBy = Automatic
+
+	column number_of_reviews_ltm
+		dataType: int64
+		formatString: 0
+		lineageTag: d0a987db-242c-4865-99b2-a348494225a2
+		summarizeBy: sum
+		sourceColumn: number_of_reviews_ltm
+
+		annotation SummarizationSetBy = Automatic
+
+	column number_of_reviews_l30d
+		dataType: int64
+		formatString: 0
+		lineageTag: 56fba5f8-2920-4a8c-8d0d-9b4d6bf47c34
+		summarizeBy: sum
+		sourceColumn: number_of_reviews_l30d
+
+		annotation SummarizationSetBy = Automatic
+
+	column reviews_per_month
+		dataType: double
+		lineageTag: 76df8871-be3a-4a6e-9ebe-4156aa7e75e9
+		summarizeBy: sum
+		sourceColumn: reviews_per_month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column first_review
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: eb1f8016-a21c-4e12-b40b-fbd2602a3960
+		summarizeBy: none
+		sourceColumn: first_review
+
+		variation Variation
+			isDefault
+			relationship: 3683ca39-e0c0-44a9-a620-1a266894281a
+			defaultHierarchy: LocalDateTable_cad69d95-996b-490d-ab8a-b4d2fa483085.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column last_review
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ffd362f8-f0c8-4866-8baa-4d2df8bbf5fd
+		summarizeBy: none
+		sourceColumn: last_review
+
+		variation Variation
+			isDefault
+			relationship: 7dc2ee48-49a3-4b85-9c87-6d27d2cba759
+			defaultHierarchy: LocalDateTable_b6f3ad8d-8920-485f-b09c-6256529d1ee5.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column review_scores_rating
+		dataType: double
+		lineageTag: ae6350b3-45e6-4ed6-94da-13c6d7e51c2d
+		summarizeBy: sum
+		sourceColumn: review_scores_rating
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column review_scores_cleanliness
+		dataType: double
+		lineageTag: d250dc84-0a94-4f88-8ae2-1517d5f6571a
+		summarizeBy: sum
+		sourceColumn: review_scores_cleanliness
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column review_scores_location
+		dataType: double
+		lineageTag: ef85dd7a-2f3a-4ffe-b2e7-78f5a5f7d157
+		summarizeBy: sum
+		sourceColumn: review_scores_location
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column review_scores_value
+		dataType: double
+		lineageTag: ba841e89-77d6-4062-82b8-7e26659c0a8a
+		summarizeBy: sum
+		sourceColumn: review_scores_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column est_nights_low
+		dataType: int64
+		formatString: 0
+		lineageTag: 88863a81-be39-40ba-9c76-9048f6fa5327
+		summarizeBy: sum
+		sourceColumn: est_nights_low
+
+		annotation SummarizationSetBy = Automatic
+
+	column est_nights_base
+		dataType: int64
+		formatString: 0
+		lineageTag: ac8a8069-6e0a-4cd8-8137-f9f3282ea118
+		summarizeBy: sum
+		sourceColumn: est_nights_base
+
+		annotation SummarizationSetBy = Automatic
+
+	column est_nights_high
+		dataType: int64
+		formatString: 0
+		lineageTag: 33356b15-5786-427c-aef7-c2ebb9f40930
+		summarizeBy: sum
+		sourceColumn: est_nights_high
+
+		annotation SummarizationSetBy = Automatic
+
+	column est_occupancy_rate_base
+		dataType: double
+		lineageTag: 121d195c-4115-4da7-ac42-37a0b9eb162b
+		summarizeBy: sum
+		sourceColumn: est_occupancy_rate_base
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column est_revenue_low
+		dataType: int64
+		formatString: 0
+		lineageTag: c73d615d-7315-4ba8-9aab-41fdfc7afa6c
+		summarizeBy: sum
+		sourceColumn: est_revenue_low
+
+		annotation SummarizationSetBy = Automatic
+
+	column est_revenue_base
+		dataType: int64
+		formatString: 0
+		lineageTag: 5ed9e5a5-a5b0-4288-ba5e-e5b0ca2e7270
+		summarizeBy: sum
+		sourceColumn: est_revenue_base
+
+		annotation SummarizationSetBy = Automatic
+
+	column est_revenue_high
+		dataType: int64
+		formatString: 0
+		lineageTag: 27bb2e8e-dca7-46d7-912d-6476a5758c39
+		summarizeBy: sum
+		sourceColumn: est_revenue_high
+
+		annotation SummarizationSetBy = Automatic
+
+	column ia_est_occupancy_nights
+		dataType: int64
+		formatString: 0
+		lineageTag: 3e036443-4a01-4b23-81c8-36d21b334d22
+		summarizeBy: sum
+		sourceColumn: ia_est_occupancy_nights
+
+		annotation SummarizationSetBy = Automatic
+
+	column ia_est_revenue
+		dataType: int64
+		formatString: 0
+		lineageTag: b5adcc1f-077d-4223-8167-aa340cf3b54f
+		summarizeBy: sum
+		sourceColumn: ia_est_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_listing = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_listing.csv"),[Delimiter=",", Columns=32, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"listing_id", Int64.Type}, {"neighbourhood_key", Int64.Type}, {"host_type_key", Int64.Type}, {"snapshot_date_key", Int64.Type}, {"price_eur", type number}, {"price_raw", type number}, {"minimum_nights", Int64.Type}, {"maximum_nights", Int64.Type}, {"minimum_nights_avg_ntm", type number}, {"availability_30", Int64.Type}, {"availability_60", Int64.Type}, {"availability_90", Int64.Type}, {"availability_365", Int64.Type}, {"number_of_reviews", Int64.Type}, {"number_of_reviews_ltm", Int64.Type}, {"number_of_reviews_l30d", Int64.Type}, {"reviews_per_month", type number}, {"first_review", type date}, {"last_review", type date}, {"review_scores_rating", type number}, {"review_scores_cleanliness", type number}, {"review_scores_location", type number}, {"review_scores_value", type number}, {"est_nights_low", Int64.Type}, {"est_nights_base", Int64.Type}, {"est_nights_high", Int64.Type}, {"est_occupancy_rate_base", type number}, {"est_revenue_low", Int64.Type}, {"est_revenue_base", Int64.Type}, {"est_revenue_high", Int64.Type}, {"ia_est_occupancy_nights", Int64.Type}, {"ia_est_revenue", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,94 @@
+table analysis_forward_availability_events
+	lineageTag: d7c52fa9-c71d-42b0-93e3-9aa4fa0ca245
+
+	column event_name
+		dataType: string
+		lineageTag: d627a00e-9720-47b7-9bfc-d28cac29e047
+		summarizeBy: none
+		sourceColumn: event_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b55e6446-8f49-46c5-b2ab-872819dfe31b
+		summarizeBy: none
+		sourceColumn: start_date
+
+		variation Variation
+			isDefault
+			relationship: fc724ea3-8db0-4e0e-be75-278adfd4cd67
+			defaultHierarchy: LocalDateTable_d00eceb9-07e9-4dcb-89aa-728ad3327d26.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column end_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 835afd52-9713-4f9f-bf43-cf31e851e948
+		summarizeBy: none
+		sourceColumn: end_date
+
+		variation Variation
+			isDefault
+			relationship: 73d8d09b-2f37-48a8-b19c-13a1b7f7cebe
+			defaultHierarchy: LocalDateTable_554216cd-f47c-45e9-9b4d-6470c3aa87a2.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column window_is_indicative
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 95fa8669-f1f0-4f30-be41-514b691781f5
+		summarizeBy: none
+		sourceColumn: window_is_indicative
+
+		annotation SummarizationSetBy = Automatic
+
+	column event_unavailable_pct
+		dataType: double
+		lineageTag: 90dc07eb-42d0-4872-90a1-5e7b057983e7
+		summarizeBy: sum
+		sourceColumn: event_unavailable_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column other_days_same_months_pct
+		dataType: double
+		lineageTag: c4fbabb1-4836-4df9-9e99-046cc124bf7d
+		summarizeBy: sum
+		sourceColumn: other_days_same_months_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column uplift_pp
+		dataType: double
+		lineageTag: bebc5557-20f4-457e-b8c3-00df26c1e802
+		summarizeBy: sum
+		sourceColumn: uplift_pp
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition analysis_forward_availability_events = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "analysis_forward_availability_events.csv"),[Delimiter=",", Columns=7, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"event_name", type text}, {"start_date", type date}, {"end_date", type date}, {"window_is_indicative", type logical}, {"event_unavailable_pct", type number}, {"other_days_same_months_pct", type number}, {"uplift_pp", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

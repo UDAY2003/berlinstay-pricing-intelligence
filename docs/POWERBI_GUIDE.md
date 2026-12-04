@@ -1,6 +1,8 @@
 # Power BI Build Guide (V1)
 
-You build the dashboard yourself in Power BI Desktop (Windows). Everything you need is in `powerbi/` (small CSVs, UTF-8 with BOM, plus `neighbourhoods.geojson`).
+> **Status: the DAX in this guide has been executed in Power BI Desktop and verified (29 of 29 compared values match an independent calculation) - see [POWERBI_VERIFICATION.md](POWERBI_VERIFICATION.md).** A ready-made, version-controlled **Power BI Project** with all 8 pages is in `powerbi/BerlinStay.pbip` (open it after `python scripts/set_powerbi_data_folder.py`; PDF export: `powerbi/BerlinStay_Dashboard.pdf`). The rest of this guide explains how to build the same thing by hand and why each choice was made.
+
+You can build the dashboard yourself in Power BI Desktop (Windows). Everything you need is in `powerbi/` (small CSVs, UTF-8 with BOM, plus `neighbourhoods.geojson`).
 Data credit (put it on the last page footer): **Data: Inside Airbnb (insideairbnb.com), CC BY 4.0, scrape 19 Sep 2026.**
 All occupancy/revenue numbers are **estimates**; say so on the relevant visuals.
 
@@ -12,6 +14,10 @@ In Power Query set types: all `*_key` and `listing_id` = Whole number; `date`, `
 Rename tables exactly as the files (without `analysis_` prefix is fine, just stay consistent with the measures below).
 
 ## 2. Data model (Model view)
+> **Do not use Autodetect.** Power BI's automatic relationship detection created about 20 wrong relationships on this model (analysis tables joined to dimensions, inactive duplicates). Delete them (Manage relationships > select all > Delete) and create exactly the ones below. Fastest and tested: TMDL view, paste `powerbi/model_scripts/relationships.tmdl`, Apply, then Refresh now. The same view loads the 30 measures from `powerbi/model_scripts/measures.tmdl` (it shows "Cannot find name" problems for measures that reference each other; they disappear when you click Apply).
+>
+> **Slicer caveat:** `fact_availability_week` is related only to `dim_neighbourhood` and `dim_date`; a slicer on `dim_listing[room_type]` does **not** filter it. On availability visuals use `fact_availability_week[room_type]` as the slicer field.
+
 Star schema, **single-direction** filters from dimensions to facts:
 
 | From (one side) | To (many side) | Cardinality |

@@ -1,0 +1,93 @@
+table analysis_forward_availability_weekly
+	lineageTag: 526189f2-e306-466d-89e4-fbc09da72c01
+
+	column week_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 10e5ff84-12ba-4dd6-8490-2b6c64709fc0
+		summarizeBy: none
+		sourceColumn: week_start
+
+		variation Variation
+			isDefault
+			relationship: 2fb61407-261d-452e-be0b-13849058f124
+			defaultHierarchy: LocalDateTable_298a73fc-7697-4a46-84c9-c0cb242e23f7.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column first_day_in_data
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: dab1907b-443b-49c9-ae4d-4707f0819493
+		summarizeBy: none
+		sourceColumn: first_day_in_data
+
+		variation Variation
+			isDefault
+			relationship: f6920db3-3cfa-487d-8db7-e6d3e3dc7b48
+			defaultHierarchy: LocalDateTable_8b168740-1d93-4dc1-ac10-20165d10d379.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column listing_days
+		dataType: int64
+		formatString: 0
+		lineageTag: b8a1d840-2c55-4ce7-9bfd-90b352849759
+		summarizeBy: sum
+		sourceColumn: listing_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column unavailable_pct
+		dataType: double
+		lineageTag: 60901a7e-912d-4929-84e6-305f44647802
+		summarizeBy: sum
+		sourceColumn: unavailable_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column event_name
+		dataType: string
+		lineageTag: 3209491b-647a-4192-8b4e-1e795a03966b
+		summarizeBy: none
+		sourceColumn: event_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column wow_change_pp
+		dataType: double
+		lineageTag: 38ed2ee6-a019-4588-bee6-973f6b2d0e6c
+		summarizeBy: sum
+		sourceColumn: wow_change_pp
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column busiest_rank
+		dataType: int64
+		formatString: 0
+		lineageTag: ac69cc7e-e7c3-49db-97d6-96e0e3961c1a
+		summarizeBy: sum
+		sourceColumn: busiest_rank
+
+		annotation SummarizationSetBy = Automatic
+
+	partition analysis_forward_availability_weekly = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "analysis_forward_availability_weekly.csv"),[Delimiter=",", Columns=7, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"week_start", type date}, {"first_day_in_data", type date}, {"listing_days", Int64.Type}, {"unavailable_pct", type number}, {"event_name", type text}, {"wow_change_pp", type number}, {"busiest_rank", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

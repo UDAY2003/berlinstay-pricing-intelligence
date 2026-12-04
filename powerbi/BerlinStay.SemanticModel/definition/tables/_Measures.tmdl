@@ -1,0 +1,181 @@
+table _Measures
+	lineageTag: 86a2d8e7-29f3-43b0-add4-243a9bf176ca
+
+	measure 'Benchmark Listings' = CALCULATE ( COUNTROWS ( fact_listing ), dim_listing[is_benchmark] = TRUE () )
+		formatString: #,0
+		lineageTag: 2ce8a9c5-e1fd-475e-ae5a-8aa19bfd1207
+
+	measure 'All Listings' = COUNTROWS ( fact_listing )
+		formatString: #,0
+		lineageTag: dfd805c2-431a-4026-ade4-0ebd167e5319
+
+	measure 'Benchmark Share %' = DIVIDE ( [Benchmark Listings], [All Listings] )
+		formatString: 0.0%
+		lineageTag: 5cb0818c-4dd9-472c-8c28-6d54a608f3f2
+
+	measure 'Median Price' = CALCULATE ( MEDIAN ( fact_listing[price_eur] ), dim_listing[is_benchmark] = TRUE () )
+		formatString: #,0.00
+		lineageTag: 2ee2c920-6a56-4a25-be59-85ef03870571
+
+	measure 'Price P25' = CALCULATE ( PERCENTILE.INC ( fact_listing[price_eur], 0.25 ), dim_listing[is_benchmark] = TRUE () )
+		formatString: #,0.00
+		lineageTag: a8051f78-d5dd-4bc6-be03-bb4b39fa741d
+
+	measure 'Price P75' = CALCULATE ( PERCENTILE.INC ( fact_listing[price_eur], 0.75 ), dim_listing[is_benchmark] = TRUE () )
+		formatString: #,0.00
+		lineageTag: 0bc2885a-0f18-4b20-870e-5a51d7c3c67d
+
+	measure 'Median Est. Revenue (Base)' = CALCULATE ( MEDIAN ( fact_listing[est_revenue_base] ), dim_listing[is_benchmark] = TRUE () )
+		formatString: #,0
+		lineageTag: 280cb28b-6d73-4ba6-a106-bff1a2ca660e
+
+	measure 'Median Est. Revenue (Low)' = CALCULATE ( MEDIAN ( fact_listing[est_revenue_low] ), dim_listing[is_benchmark] = TRUE () )
+		formatString: #,0
+		lineageTag: 82bbbb56-45c4-4569-a400-670918e7304c
+
+	measure 'Median Est. Revenue (High)' = CALCULATE ( MEDIAN ( fact_listing[est_revenue_high] ), dim_listing[is_benchmark] = TRUE () )
+		formatString: #,0
+		lineageTag: 32b4c40e-9acf-49c2-a443-32da4f49a58f
+
+	measure 'Median Est. Nights' = CALCULATE ( MEDIAN ( fact_listing[est_nights_base] ), dim_listing[is_benchmark] = TRUE () )
+		formatString: #,0
+		lineageTag: 10968bae-f5eb-4da5-a87f-240bc766e8d4
+
+	measure 'Avg Est. Occupancy %' =
+			CALCULATE ( AVERAGE ( fact_listing[est_occupancy_rate_base] ),
+			dim_listing[is_benchmark] = TRUE (), fact_listing[number_of_reviews_ltm] > 0 )
+		formatString: 0.0%
+		lineageTag: 627d40ad-401f-40d6-a866-7a931e5879fa
+
+	measure 'Zero-Review Share %' =
+			DIVIDE (
+			CALCULATE ( COUNTROWS ( fact_listing ), dim_listing[is_benchmark] = TRUE (), fact_listing[number_of_reviews_ltm] = 0 ),
+			[Benchmark Listings]
+			)
+		formatString: 0.0%
+		lineageTag: 74ca77c4-5aad-4215-8804-0a0584398b5b
+
+	measure 'Price Index vs City' =
+			VAR cityMedian = CALCULATE ( [Median Price], ALL ( dim_neighbourhood ) )
+			RETURN DIVIDE ( [Median Price], cityMedian )
+		formatString: 0.00
+		lineageTag: 46364610-f9a0-4bcc-a8c2-32bab8aa3db2
+
+	measure 'Total Est. Revenue (EUR m)' = DIVIDE ( CALCULATE ( SUM ( fact_listing[est_revenue_base] ), dim_listing[is_benchmark] = TRUE () ), 1000000 )
+		formatString: #,0.00
+		lineageTag: 2febcfce-8dce-44c5-be28-66ab74d23d1f
+
+	measure 'Revenue Share %' =
+			DIVIDE ( [Total Est. Revenue (EUR m)],
+			CALCULATE ( [Total Est. Revenue (EUR m)], ALL ( dim_host_type ), ALL ( dim_neighbourhood ) ) )
+		formatString: 0.0%
+		lineageTag: d0c43e4f-e0f4-4ab9-af76-2502f470aeb1
+
+	measure 'Listings Share %' = DIVIDE ( [Benchmark Listings], CALCULATE ( [Benchmark Listings], ALL ( dim_host_type ) ) )
+		formatString: 0.0%
+		lineageTag: 0385c520-b967-47f0-a8dd-75f6297fd39f
+
+	measure Reviews = SUM ( fact_review_month[n_reviews] )
+		formatString: #,0
+		lineageTag: 83ec6ddb-3d12-4f96-868f-fee6996118b7
+
+	measure 'Reviews Prior Year' = CALCULATE ( [Reviews], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+		formatString: #,0
+		lineageTag: f7dc98ab-0d5e-405d-9274-0183cee946e6
+
+	measure 'Reviews YoY %' = DIVIDE ( [Reviews] - [Reviews Prior Year], [Reviews Prior Year] )
+		formatString: 0.0%
+		lineageTag: c7b965bc-c188-4837-8a90-48f540ea8cf7
+
+	measure 'Reviews Rolling 12M' = CALCULATE ( [Reviews], DATESINPERIOD ( dim_date[date], MAX ( dim_date[date] ), -12, MONTH ) )
+		formatString: #,0
+		lineageTag: 6bfc2ba9-7bf3-4435-8db7-dd60aeb2ea56
+
+	measure 'Unavailable % (forward)' = DIVIDE ( SUM ( fact_availability_week[unavailable_days] ), SUM ( fact_availability_week[listing_days] ) )
+		formatString: 0.0%
+		lineageTag: 11d19f6b-399e-464a-a1bc-98f2a1f3ba97
+
+	measure 'Registration-Number Share %' =
+			DIVIDE (
+			CALCULATE ( COUNTROWS ( fact_listing ), dim_listing[is_benchmark] = TRUE (), dim_listing[license_status] = "registration_number" ),
+			[Benchmark Listings]
+			)
+		formatString: 0.0%
+		lineageTag: d0dbe7cd-cb03-41fb-a1c2-4af7694ac6ad
+
+	measure 'Median Predicted Price' = CALCULATE ( MEDIAN ( fact_price_gap[pred_price_model] ), dim_listing[is_benchmark] = TRUE () )
+		formatString: #,0.00
+		lineageTag: 3a6d79dd-1f27-4dd9-92b5-9b5cbefd8f50
+
+	measure 'Median Gap EUR' = MEDIAN ( fact_price_gap[gap_eur] )
+		formatString: #,0.00
+		lineageTag: af4f6391-cccc-451e-99a8-ee92ae259888
+
+	measure 'Median Gap %' = MEDIAN ( fact_price_gap[gap_pct] )
+		formatString: 0.0
+		lineageTag: 46afa81b-6ec7-4514-a7d6-83dd381c25e4
+
+	measure 'Share Priced Above Model %' =
+			DIVIDE ( CALCULATE ( COUNTROWS ( fact_price_gap ), fact_price_gap[pricing_position] = "above model (>20% over)" ),
+			COUNTROWS ( fact_price_gap ) )
+		formatString: 0.0%
+		lineageTag: 9501fe56-5791-45d7-9abf-47e1661b306f
+
+	measure 'Share Priced Below Model %' =
+			DIVIDE ( CALCULATE ( COUNTROWS ( fact_price_gap ), fact_price_gap[pricing_position] = "below model (>20% under)" ),
+			COUNTROWS ( fact_price_gap ) )
+		formatString: 0.0%
+		lineageTag: 1a873c0d-4dcc-4fa5-89bf-492d22a90f88
+
+	measure 'Model MAE EUR' = AVERAGEX ( fact_price_gap, ABS ( fact_price_gap[gap_eur] ) )
+		formatString: #,0.00
+		lineageTag: d2dacb8a-f913-4e04-aaf0-bbf50ebf57d1
+
+	measure 'Baseline MAE EUR' = AVERAGEX ( fact_price_gap, ABS ( fact_price_gap[price_eur] - fact_price_gap[pred_price_baseline] ) )
+		formatString: #,0.00
+		lineageTag: d33be080-0fa0-4108-82cc-d5170690fdaa
+
+	measure 'Scenario Lost Revenue EUR m' = DIVIDE ( SUM ( scenario_cap_sensitivity[net_lost_revenue] ), 1000000 )
+		formatString: #,0.00
+		lineageTag: a908071a-8044-47ce-81de-08ec1c74a40e
+
+	column Value
+		dataType: int64
+		isHidden
+		lineageTag: 08cd00d7-00eb-4bac-a0db-4df6d7254aeb
+		sourceColumn: [Value]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW ( "Value", 1 )
+
+	measure 'Seasonal Index' = AVERAGE ( analysis_seasonal_index[seasonal_index] )
+		formatString: 0.00
+	measure 'Series Reviews' = SUM ( analysis_monthly_review_series[reviews] )
+		formatString: #,0
+	measure 'Series Rolling 12M Avg' = AVERAGE ( analysis_monthly_review_series[rolling_12m] )
+		formatString: #,0
+	measure 'Forward Unavailable % (full weeks)' = CALCULATE ( AVERAGE ( analysis_forward_availability_weekly[unavailable_pct] ), analysis_forward_availability_weekly[listing_days] > 20000 )
+		formatString: 0.0
+	measure 'Event Unavailable %' = AVERAGE ( analysis_forward_availability_events[event_unavailable_pct] )
+		formatString: 0.0
+	measure 'Same-Month Other Days %' = AVERAGE ( analysis_forward_availability_events[other_days_same_months_pct] )
+		formatString: 0.0
+	measure 'Event Uplift pp' = AVERAGE ( analysis_forward_availability_events[uplift_pp] )
+		formatString: +0.0;-0.0;0.0
+	measure 'Review Growth YTD 2026 %' = CALCULATE ( AVERAGE ( analysis_review_demand_trends[yoy_pct] ), analysis_review_demand_trends[year_ytd_aug] = 2026 )
+		formatString: 0.0
+	measure 'Avg Predicted Price' = AVERAGE ( fact_price_gap[pred_price_model] )
+		formatString: #,0.0
+	measure 'Avg Asking Price' = AVERAGE ( fact_price_gap[price_eur] )
+		formatString: #,0.0
+	measure 'Scenario % of Market Revenue' = VAR d = SELECTEDVALUE ( scenario_cap_sensitivity[displacement], 0 ) RETURN CALCULATE ( AVERAGE ( scenario_cap_sensitivity[pct_of_market_revenue] ), scenario_cap_sensitivity[displacement] = d )
+		formatString: 0.0
+	measure 'Cap Pool Listings' = SUM ( scenario_cap_by_district_base_20pct[pool_listings] )
+		formatString: #,0
+	measure 'Cap Pool Over Cap %' = AVERAGE ( scenario_cap_by_district_base_20pct[pool_over_cap_pct] )
+		formatString: 0
+	measure 'Cap Lost Revenue EUR m' = DIVIDE ( SUM ( scenario_cap_by_district_base_20pct[lost_revenue] ), 1000000 )
+		formatString: #,0.00
+	measure 'Lost Revenue 20pct Base No Rebooking EUR m' = CALCULATE ( DIVIDE ( SUM ( scenario_cap_sensitivity[net_lost_revenue] ), 1000000 ), scenario_cap_sensitivity[share_second_homes] = 0.2, scenario_cap_sensitivity[occupancy_scenario] = "base", scenario_cap_sensitivity[displacement] = 0 )
+		formatString: #,0.00

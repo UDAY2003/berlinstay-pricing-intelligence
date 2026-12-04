@@ -1,0 +1,96 @@
+relationship fc724ea3-8db0-4e0e-be75-278adfd4cd67
+	joinOnDateBehavior: datePartOnly
+	fromColumn: analysis_forward_availability_events.start_date
+	toColumn: LocalDateTable_d00eceb9-07e9-4dcb-89aa-728ad3327d26.Date
+
+relationship 73d8d09b-2f37-48a8-b19c-13a1b7f7cebe
+	joinOnDateBehavior: datePartOnly
+	fromColumn: analysis_forward_availability_events.end_date
+	toColumn: LocalDateTable_554216cd-f47c-45e9-9b4d-6470c3aa87a2.Date
+
+relationship 2fb61407-261d-452e-be0b-13849058f124
+	joinOnDateBehavior: datePartOnly
+	fromColumn: analysis_forward_availability_weekly.week_start
+	toColumn: LocalDateTable_298a73fc-7697-4a46-84c9-c0cb242e23f7.Date
+
+relationship f6920db3-3cfa-487d-8db7-e6d3e3dc7b48
+	joinOnDateBehavior: datePartOnly
+	fromColumn: analysis_forward_availability_weekly.first_day_in_data
+	toColumn: LocalDateTable_8b168740-1d93-4dc1-ac10-20165d10d379.Date
+
+relationship 7f51f31f-67fb-4685-9fda-39297db7ef5a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: analysis_monthly_review_series.month_start
+	toColumn: LocalDateTable_c5b36406-6a08-47df-a6d3-3f4c8eae3b8f.Date
+
+relationship 594c2f24-66a3-47c0-bb7f-9d33761b5ceb
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_date.date
+	toColumn: LocalDateTable_c20b1d4c-e494-436f-90d9-cf486f2e465a.Date
+
+relationship 15431b99-4476-4694-a8df-d4a87d603716
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_date.month_start
+	toColumn: LocalDateTable_2c6a4af0-335f-45d2-b1d8-248ee8cd664d.Date
+
+relationship 64830fd9-adb8-4be1-8139-b07e7014959f
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_date.week_start
+	toColumn: LocalDateTable_03504b96-9014-47a1-971a-8e8fe82c5e3d.Date
+
+relationship 72bc0806-98fa-41de-b42a-72927e7b1537
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_availability_week.week_start
+	toColumn: LocalDateTable_2c308620-2b6f-4aa5-8656-e387c0c060d6.Date
+
+relationship 3683ca39-e0c0-44a9-a620-1a266894281a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_listing.first_review
+	toColumn: LocalDateTable_cad69d95-996b-490d-ab8a-b4d2fa483085.Date
+
+relationship 7dc2ee48-49a3-4b85-9c87-6d27d2cba759
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_listing.last_review
+	toColumn: LocalDateTable_b6f3ad8d-8920-485f-b09c-6256529d1ee5.Date
+
+relationship 74d35d8e-93e1-4ecd-8fc9-e083b44c3fb6
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_review_month.month_start
+	toColumn: LocalDateTable_6b10bad4-91fd-4cc8-8ded-f9f1178b8bfb.Date
+
+relationship rel_factlisting_neighbourhood
+	fromColumn: fact_listing.neighbourhood_key
+	toColumn: dim_neighbourhood.neighbourhood_key
+
+relationship rel_factlisting_hosttype
+	fromColumn: fact_listing.host_type_key
+	toColumn: dim_host_type.host_type_key
+
+relationship rel_factlisting_dimlisting
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: fact_listing.listing_id
+	toColumn: dim_listing.listing_id
+
+relationship rel_reviewmonth_dimlisting
+	fromColumn: fact_review_month.listing_id
+	toColumn: dim_listing.listing_id
+
+relationship rel_reviewmonth_date
+	fromColumn: fact_review_month.month_start
+	toColumn: dim_date.date
+
+relationship rel_availweek_neighbourhood
+	fromColumn: fact_availability_week.neighbourhood_key
+	toColumn: dim_neighbourhood.neighbourhood_key
+
+relationship rel_availweek_date
+	fromColumn: fact_availability_week.week_start
+	toColumn: dim_date.date
+
+relationship rel_pricegap_dimlisting
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: fact_price_gap.listing_id
+	toColumn: dim_listing.listing_id
+

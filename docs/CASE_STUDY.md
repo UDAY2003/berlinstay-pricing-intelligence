@@ -25,6 +25,7 @@ Inside Airbnb, Berlin, scraped 19 Sep 2026 (CC BY 4.0): 12,376 listings, a 4.5M-
 | Pricing model | held-out MAE 53.6 vs 66.7 EUR for the baseline (95% CI of the difference -15.8 to -10.5); R2 on log price 0.53 |
 | 90-night cap scenario | at an assumed 20% share of single-host entire homes, about 2.6% of estimated market revenue affected (1.1% with 50% re-booking); 0.6-3.9% for 5-30% shares |
 | Migration | 19 of 19 tables identical to V1 after fixing a NULL-logic bug that a dbt test exposed |
+| Power BI | 8-page dashboard as a Power BI Project; DAX executed in Power BI Desktop, 29 of 29 compared values match an independent calculation ([record](POWERBI_VERIFICATION.md)); execution exposed and fixed wrong auto-detected relationships and a scenario measure that summed over all cases |
 | Assistant safety | 36/36 adversarial SQL strings rejected before execution; backstop, timeout and row-limit verified |
 
 ## Limitations

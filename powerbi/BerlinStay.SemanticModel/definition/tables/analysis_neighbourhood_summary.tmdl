@@ -1,0 +1,115 @@
+table analysis_neighbourhood_summary
+	lineageTag: aadc65b5-e13b-4036-b32d-1c4980bcefab
+
+	column neighbourhood_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 8ff01913-d873-4f84-a873-417255f0ff6a
+		summarizeBy: sum
+		sourceColumn: neighbourhood_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column district
+		dataType: string
+		lineageTag: 0a230746-6f18-4b75-9275-5fc3b54901e1
+		summarizeBy: none
+		sourceColumn: district
+
+		annotation SummarizationSetBy = Automatic
+
+	column neighbourhood
+		dataType: string
+		lineageTag: 1e613029-d3a0-4c82-91fa-07b3e03042ee
+		summarizeBy: none
+		sourceColumn: neighbourhood
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_listings
+		dataType: int64
+		formatString: 0
+		lineageTag: c3d56d8b-0d86-4df0-9138-5b62a53f6d39
+		summarizeBy: sum
+		sourceColumn: n_listings
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_reliable_sample
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 82daf197-9eaa-4b3f-997f-33d616d0de0c
+		summarizeBy: none
+		sourceColumn: is_reliable_sample
+
+		annotation SummarizationSetBy = Automatic
+
+	column median_price
+		dataType: double
+		lineageTag: 512398d1-009a-413d-8dbc-7f5e02161403
+		summarizeBy: sum
+		sourceColumn: median_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column entire_home_pct
+		dataType: double
+		lineageTag: 3913ebc7-dbdc-4b9e-b1ea-2f6da5b99655
+		summarizeBy: sum
+		sourceColumn: entire_home_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column median_est_nights
+		dataType: int64
+		formatString: 0
+		lineageTag: 149bb2e8-1d4c-4300-bbe1-d4be5f632b59
+		summarizeBy: sum
+		sourceColumn: median_est_nights
+
+		annotation SummarizationSetBy = Automatic
+
+	column median_est_revenue
+		dataType: int64
+		formatString: 0
+		lineageTag: 10849d29-d9b7-422f-889d-c08eae8c1a9a
+		summarizeBy: sum
+		sourceColumn: median_est_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	column mean_review_score
+		dataType: double
+		lineageTag: 3c83ba78-4895-4858-824a-f8c862a11f20
+		summarizeBy: sum
+		sourceColumn: mean_review_score
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column price_rank
+		dataType: int64
+		formatString: 0
+		lineageTag: d56e2168-7fc5-4fd3-8fee-6efcff7612ed
+		summarizeBy: sum
+		sourceColumn: price_rank
+
+		annotation SummarizationSetBy = Automatic
+
+	partition analysis_neighbourhood_summary = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "analysis_neighbourhood_summary.csv"),[Delimiter=",", Columns=11, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"neighbourhood_key", Int64.Type}, {"district", type text}, {"neighbourhood", type text}, {"n_listings", Int64.Type}, {"is_reliable_sample", type logical}, {"median_price", type number}, {"entire_home_pct", type number}, {"median_est_nights", Int64.Type}, {"median_est_revenue", Int64.Type}, {"mean_review_score", type number}, {"price_rank", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

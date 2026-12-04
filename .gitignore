@@ -33,3 +33,7 @@ logs/
 
 # local evaluation output (only commit results from a real run)
 eval/results_*.json
+
+# Power BI: local cache and settings, binary report copies (they embed the local data path)
+**/.pbi/
+*.pbix

@@ -1,0 +1,66 @@
+table fact_availability_week
+	lineageTag: cf94d883-9bcb-4589-9cb6-834138273924
+
+	column week_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7565537e-d391-4b33-ba45-2f78fc37474a
+		summarizeBy: none
+		sourceColumn: week_start
+
+		variation Variation
+			isDefault
+			relationship: 72bc0806-98fa-41de-b42a-72927e7b1537
+			defaultHierarchy: LocalDateTable_2c308620-2b6f-4aa5-8656-e387c0c060d6.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column neighbourhood_key
+		dataType: int64
+		formatString: 0
+		lineageTag: af0c9ae0-8fbf-4529-8dad-04e026c9fa82
+		summarizeBy: sum
+		sourceColumn: neighbourhood_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column room_type
+		dataType: string
+		lineageTag: 364fcc37-6963-4526-84ca-d9e63abf053a
+		summarizeBy: none
+		sourceColumn: room_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column listing_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 99312f79-1e47-4aa3-88e3-322b895ae2a2
+		summarizeBy: sum
+		sourceColumn: listing_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column unavailable_days
+		dataType: int64
+		formatString: 0
+		lineageTag: c731ed7a-1f28-4dd2-88d4-b05e7fb8462d
+		summarizeBy: sum
+		sourceColumn: unavailable_days
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_availability_week = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_availability_week.csv"),[Delimiter=",", Columns=5, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"week_start", type date}, {"neighbourhood_key", Int64.Type}, {"room_type", type text}, {"listing_days", Int64.Type}, {"unavailable_days", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,69 @@
+table analysis_review_demand_trends
+	lineageTag: a4e2bc26-2d00-4927-a908-067396f2acd2
+
+	column district
+		dataType: string
+		lineageTag: 92f9f8e2-048d-4e12-b0b2-fbb676fb6778
+		summarizeBy: none
+		sourceColumn: district
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_ytd_aug
+		dataType: int64
+		formatString: 0
+		lineageTag: b4343e83-f3c4-4a5e-92cd-01932e3c9f02
+		summarizeBy: sum
+		sourceColumn: year_ytd_aug
+
+		annotation SummarizationSetBy = Automatic
+
+	column reviews
+		dataType: int64
+		formatString: 0
+		lineageTag: 6b7cb368-5703-4f07-bdd8-79edcbdf3111
+		summarizeBy: sum
+		sourceColumn: reviews
+
+		annotation SummarizationSetBy = Automatic
+
+	column reviews_prev
+		dataType: int64
+		formatString: 0
+		lineageTag: f0fc06d2-2eba-4350-91af-9a81d85e3c3f
+		summarizeBy: sum
+		sourceColumn: reviews_prev
+
+		annotation SummarizationSetBy = Automatic
+
+	column yoy_pct
+		dataType: double
+		lineageTag: 1a64814e-1208-4d21-b040-d62bfb9cc46b
+		summarizeBy: sum
+		sourceColumn: yoy_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column growth_rank
+		dataType: int64
+		formatString: 0
+		lineageTag: a1616283-e4e0-4f80-b282-4cde5d7f1d2a
+		summarizeBy: sum
+		sourceColumn: growth_rank
+
+		annotation SummarizationSetBy = Automatic
+
+	partition analysis_review_demand_trends = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "analysis_review_demand_trends.csv"),[Delimiter=",", Columns=6, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"district", type text}, {"year_ytd_aug", Int64.Type}, {"reviews", Int64.Type}, {"reviews_prev", Int64.Type}, {"yoy_pct", type number}, {"growth_rank", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

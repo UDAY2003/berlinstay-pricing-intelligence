@@ -1,0 +1,243 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 0,
+            "y": 26
+          },
+          "nodeIndex": "analysis_forward_availability_events",
+          "nodeLineageTag": "d7c52fa9-c71d-42b0-93e3-9aa4fa0ca245",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 284,
+            "y": 26
+          },
+          "nodeIndex": "analysis_forward_availability_weekly",
+          "nodeLineageTag": "526189f2-e306-466d-89e4-fbc09da72c01",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 568,
+            "y": 38
+          },
+          "nodeIndex": "analysis_monthly_review_series",
+          "nodeLineageTag": "8ec88bc7-799f-4146-8ecd-108bb5bd0893",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 852,
+            "y": 0
+          },
+          "nodeIndex": "analysis_neighbourhood_summary",
+          "nodeLineageTag": "aadc65b5-e13b-4036-b32d-1c4980bcefab",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1136,
+            "y": 38
+          },
+          "nodeIndex": "analysis_review_demand_trends",
+          "nodeLineageTag": "a4e2bc26-2d00-4927-a908-067396f2acd2",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1420,
+            "y": 38
+          },
+          "nodeIndex": "analysis_seasonal_index",
+          "nodeLineageTag": "42d62a0f-ce79-47b8-8b9d-402a1a7d346f",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1704,
+            "y": 0
+          },
+          "nodeIndex": "dim_date",
+          "nodeLineageTag": "ec13d342-94cd-4741-bfdc-ea7c21f8b84d",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1988,
+            "y": 62
+          },
+          "nodeIndex": "dim_host_type",
+          "nodeLineageTag": "c62f7c8e-bee9-4e4b-bfab-424f5fd7803f",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2272,
+            "y": 0
+          },
+          "nodeIndex": "dim_listing",
+          "nodeLineageTag": "8172f67e-2bee-4017-94ea-639a7b612f43",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2556,
+            "y": 74
+          },
+          "nodeIndex": "dim_neighbourhood",
+          "nodeLineageTag": "0734f9c8-a1ac-4578-8f7e-3cafc10b1493",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2840,
+            "y": 50
+          },
+          "nodeIndex": "fact_availability_week",
+          "nodeLineageTag": "cf94d883-9bcb-4589-9cb6-834138273924",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3124,
+            "y": 0
+          },
+          "nodeIndex": "fact_listing",
+          "nodeLineageTag": "33295421-3cf6-4b3e-acf3-7f2de793a7ff",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3408,
+            "y": 26
+          },
+          "nodeIndex": "fact_price_gap",
+          "nodeLineageTag": "8d52d3fb-a865-4dac-9347-648dd5222c18",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3692,
+            "y": 74
+          },
+          "nodeIndex": "fact_review_month",
+          "nodeLineageTag": "5e59b1e7-0064-4226-8cb8-fcf3f09b8b18",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3976,
+            "y": 2
+          },
+          "nodeIndex": "scenario_cap_by_district_base_20pct",
+          "nodeLineageTag": "638b6a31-aa38-40c7-9e40-b021e0ea57dc",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4260,
+            "y": 0
+          },
+          "nodeIndex": "scenario_cap_sensitivity",
+          "nodeLineageTag": "7d418dff-473c-4237-baff-cd8678b2cbc6",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4544,
+            "y": 0
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "86a2d8e7-29f3-43b0-add4-243a9bf176ca",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

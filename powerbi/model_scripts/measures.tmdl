@@ -1,0 +1,142 @@
+createOrReplace
+
+	table _Measures
+		column Value
+			dataType: int64
+			isHidden
+			sourceColumn: [Value]
+
+		partition _Measures = calculated
+			mode: import
+			source = ROW ( "Value", 1 )
+
+		measure 'Benchmark Listings' =
+				CALCULATE ( COUNTROWS ( fact_listing ), dim_listing[is_benchmark] = TRUE () )
+			formatString: #,0
+
+		measure 'All Listings' =
+				COUNTROWS ( fact_listing )
+			formatString: #,0
+
+		measure 'Benchmark Share %' =
+				DIVIDE ( [Benchmark Listings], [All Listings] )
+			formatString: 0.0%
+
+		measure 'Median Price' =
+				CALCULATE ( MEDIAN ( fact_listing[price_eur] ), dim_listing[is_benchmark] = TRUE () )
+			formatString: #,0.00
+
+		measure 'Price P25' =
+				CALCULATE ( PERCENTILE.INC ( fact_listing[price_eur], 0.25 ), dim_listing[is_benchmark] = TRUE () )
+			formatString: #,0.00
+
+		measure 'Price P75' =
+				CALCULATE ( PERCENTILE.INC ( fact_listing[price_eur], 0.75 ), dim_listing[is_benchmark] = TRUE () )
+			formatString: #,0.00
+
+		measure 'Median Est. Revenue (Base)' =
+				CALCULATE ( MEDIAN ( fact_listing[est_revenue_base] ), dim_listing[is_benchmark] = TRUE () )
+			formatString: #,0
+
+		measure 'Median Est. Revenue (Low)' =
+				CALCULATE ( MEDIAN ( fact_listing[est_revenue_low] ), dim_listing[is_benchmark] = TRUE () )
+			formatString: #,0
+
+		measure 'Median Est. Revenue (High)' =
+				CALCULATE ( MEDIAN ( fact_listing[est_revenue_high] ), dim_listing[is_benchmark] = TRUE () )
+			formatString: #,0
+
+		measure 'Median Est. Nights' =
+				CALCULATE ( MEDIAN ( fact_listing[est_nights_base] ), dim_listing[is_benchmark] = TRUE () )
+			formatString: #,0
+
+		measure 'Avg Est. Occupancy %' =
+				CALCULATE ( AVERAGE ( fact_listing[est_occupancy_rate_base] ),
+				dim_listing[is_benchmark] = TRUE (), fact_listing[number_of_reviews_ltm] > 0 )
+			formatString: 0.0%
+
+		measure 'Zero-Review Share %' =
+				DIVIDE (
+				CALCULATE ( COUNTROWS ( fact_listing ), dim_listing[is_benchmark] = TRUE (), fact_listing[number_of_reviews_ltm] = 0 ),
+				[Benchmark Listings]
+				)
+			formatString: 0.0%
+
+		measure 'Price Index vs City' =
+				VAR cityMedian = CALCULATE ( [Median Price], ALL ( dim_neighbourhood ) )
+				RETURN DIVIDE ( [Median Price], cityMedian )
+			formatString: 0.00
+
+		measure 'Total Est. Revenue (EUR m)' =
+				DIVIDE ( CALCULATE ( SUM ( fact_listing[est_revenue_base] ), dim_listing[is_benchmark] = TRUE () ), 1000000 )
+			formatString: #,0.00
+
+		measure 'Revenue Share %' =
+				DIVIDE ( [Total Est. Revenue (EUR m)],
+				CALCULATE ( [Total Est. Revenue (EUR m)], ALL ( dim_host_type ), ALL ( dim_neighbourhood ) ) )
+			formatString: 0.0%
+
+		measure 'Listings Share %' =
+				DIVIDE ( [Benchmark Listings], CALCULATE ( [Benchmark Listings], ALL ( dim_host_type ) ) )
+			formatString: 0.0%
+
+		measure 'Reviews' =
+				SUM ( fact_review_month[n_reviews] )
+			formatString: #,0
+
+		measure 'Reviews Prior Year' =
+				CALCULATE ( [Reviews], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+			formatString: #,0
+
+		measure 'Reviews YoY %' =
+				DIVIDE ( [Reviews] - [Reviews Prior Year], [Reviews Prior Year] )
+			formatString: 0.0%
+
+		measure 'Reviews Rolling 12M' =
+				CALCULATE ( [Reviews], DATESINPERIOD ( dim_date[date], MAX ( dim_date[date] ), -12, MONTH ) )
+			formatString: #,0
+
+		measure 'Unavailable % (forward)' =
+				DIVIDE ( SUM ( fact_availability_week[unavailable_days] ), SUM ( fact_availability_week[listing_days] ) )
+			formatString: 0.0%
+
+		measure 'Registration-Number Share %' =
+				DIVIDE (
+				CALCULATE ( COUNTROWS ( fact_listing ), dim_listing[is_benchmark] = TRUE (), dim_listing[license_status] = "registration_number" ),
+				[Benchmark Listings]
+				)
+			formatString: 0.0%
+
+		measure 'Median Predicted Price' =
+				CALCULATE ( MEDIAN ( fact_price_gap[pred_price_model] ), dim_listing[is_benchmark] = TRUE () )
+			formatString: #,0.00
+
+		measure 'Median Gap EUR' =
+				MEDIAN ( fact_price_gap[gap_eur] )
+			formatString: #,0.00
+
+		measure 'Median Gap %' =
+				MEDIAN ( fact_price_gap[gap_pct] )
+			formatString: 0.0
+
+		measure 'Share Priced Above Model %' =
+				DIVIDE ( CALCULATE ( COUNTROWS ( fact_price_gap ), fact_price_gap[pricing_position] = "above model (>20% over)" ),
+				COUNTROWS ( fact_price_gap ) )
+			formatString: 0.0%
+
+		measure 'Share Priced Below Model %' =
+				DIVIDE ( CALCULATE ( COUNTROWS ( fact_price_gap ), fact_price_gap[pricing_position] = "below model (>20% under)" ),
+				COUNTROWS ( fact_price_gap ) )
+			formatString: 0.0%
+
+		measure 'Model MAE EUR' =
+				AVERAGEX ( fact_price_gap, ABS ( fact_price_gap[gap_eur] ) )
+			formatString: #,0.00
+
+		measure 'Baseline MAE EUR' =
+				AVERAGEX ( fact_price_gap, ABS ( fact_price_gap[price_eur] - fact_price_gap[pred_price_baseline] ) )
+			formatString: #,0.00
+
+		measure 'Scenario Lost Revenue EUR m' =
+				DIVIDE ( SUM ( scenario_cap_sensitivity[net_lost_revenue] ), 1000000 )
+			formatString: #,0.00

@@ -1,0 +1,49 @@
+table fact_review_month
+	lineageTag: 5e59b1e7-0064-4226-8cb8-fcf3f09b8b18
+
+	column listing_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 06d04f4d-a932-4aaf-9725-34c8ffe9e4ed
+		summarizeBy: sum
+		sourceColumn: listing_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: bc74779a-9ee0-4925-9565-d80674a18abe
+		summarizeBy: none
+		sourceColumn: month_start
+
+		variation Variation
+			isDefault
+			relationship: 74d35d8e-93e1-4ecd-8fc9-e083b44c3fb6
+			defaultHierarchy: LocalDateTable_6b10bad4-91fd-4cc8-8ded-f9f1178b8bfb.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column n_reviews
+		dataType: int64
+		formatString: 0
+		lineageTag: 9e18f6d7-7d66-4501-908e-6e7b70664985
+		summarizeBy: sum
+		sourceColumn: n_reviews
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_review_month = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_review_month.csv"),[Delimiter=",", Columns=3, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"listing_id", Int64.Type}, {"month_start", type date}, {"n_reviews", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

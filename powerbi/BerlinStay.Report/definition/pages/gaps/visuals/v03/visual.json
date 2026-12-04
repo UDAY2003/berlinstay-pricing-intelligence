@@ -1,0 +1,52 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "v03",
+  "position": {
+    "x": 40,
+    "y": 1030,
+    "z": 2,
+    "height": 40,
+    "width": 1840,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "textbox",
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Data: Inside Airbnb (insideairbnb.com), Berlin, scraped 19 Sep 2026, CC BY 4.0. Occupancy and revenue are ESTIMATES from a review-based model. Benchmark = priced short-stay listings, 10-1,000 EUR. Not legal, tax or investment advice.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#6b7280"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

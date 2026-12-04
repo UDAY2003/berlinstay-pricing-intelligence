@@ -1,0 +1,202 @@
+table dim_listing
+	lineageTag: 8172f67e-2bee-4017-94ea-639a7b612f43
+
+	column listing_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 0c75f9ee-888a-40d2-9f62-574dacec7bb4
+		summarizeBy: sum
+		sourceColumn: listing_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column neighbourhood_key
+		dataType: int64
+		formatString: 0
+		lineageTag: ae061de9-07b6-426c-9f28-ce61e5d7f8bd
+		summarizeBy: sum
+		sourceColumn: neighbourhood_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column host_type_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 5d93587d-0e8a-4cb6-99b6-3417c500f976
+		summarizeBy: sum
+		sourceColumn: host_type_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column room_type
+		dataType: string
+		lineageTag: e2a99f96-7178-4994-bd46-e79affe9b00c
+		summarizeBy: none
+		sourceColumn: room_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column property_type
+		dataType: string
+		lineageTag: b6f776d8-d09e-4fd2-af91-43635a190a0a
+		summarizeBy: none
+		sourceColumn: property_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column accommodates
+		dataType: int64
+		formatString: 0
+		lineageTag: aedfdc50-7365-40e3-ad2f-4feb4b2d7e59
+		summarizeBy: sum
+		sourceColumn: accommodates
+
+		annotation SummarizationSetBy = Automatic
+
+	column capacity_band
+		dataType: string
+		lineageTag: 5e04b09c-5abb-4aad-842e-8f4fe49b8e2d
+		summarizeBy: none
+		sourceColumn: capacity_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column bedrooms
+		dataType: int64
+		formatString: 0
+		lineageTag: 04ec2568-fd40-4f35-8ce1-32bc3f7051db
+		summarizeBy: sum
+		sourceColumn: bedrooms
+
+		annotation SummarizationSetBy = Automatic
+
+	column beds
+		dataType: int64
+		formatString: 0
+		lineageTag: 9b897c04-cad8-4f2e-9d5d-5083d31fd2e2
+		summarizeBy: sum
+		sourceColumn: beds
+
+		annotation SummarizationSetBy = Automatic
+
+	column bathrooms
+		dataType: double
+		lineageTag: fcfbf34c-5e57-4e9b-a5fb-538d66f60a7e
+		summarizeBy: sum
+		sourceColumn: bathrooms
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column has_shared_bath
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 2277ae3e-0e07-4976-9c33-ceed7f7d2e08
+		summarizeBy: none
+		sourceColumn: has_shared_bath
+
+		annotation SummarizationSetBy = Automatic
+
+	column amenities_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 229d2ab0-eeae-436c-813c-a6c668c4bdcd
+		summarizeBy: sum
+		sourceColumn: amenities_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_superhost
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: fce51276-d967-4055-b2a4-2012c91acee5
+		summarizeBy: none
+		sourceColumn: is_superhost
+
+		annotation SummarizationSetBy = Automatic
+
+	column license_status
+		dataType: string
+		lineageTag: c9c564a7-356d-47a6-abaa-7c7de2e0657e
+		summarizeBy: none
+		sourceColumn: license_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column has_price
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: c499d47f-934e-4f61-9347-ec929389d3a1
+		summarizeBy: none
+		sourceColumn: has_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_price_outlier
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 9daea0bc-ab10-47ec-8df2-b2eb44582fdf
+		summarizeBy: none
+		sourceColumn: is_price_outlier
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_mid_term
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 82cbe5bd-bca3-4a25-b876-01c975a62acc
+		summarizeBy: none
+		sourceColumn: is_mid_term
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_benchmark
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: ec97b22d-4f6b-405a-a336-0710a802b22e
+		summarizeBy: none
+		sourceColumn: is_benchmark
+
+		annotation SummarizationSetBy = Automatic
+
+	column listing_segment
+		dataType: string
+		lineageTag: f75e8886-050f-4cd8-ae44-cb54149cc745
+		summarizeBy: none
+		sourceColumn: listing_segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column latitude
+		dataType: double
+		lineageTag: d4dff658-8149-403a-b19c-43406cf1767a
+		summarizeBy: sum
+		sourceColumn: latitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column longitude
+		dataType: double
+		lineageTag: b864d975-dac5-42a0-93e3-d276139077a5
+		summarizeBy: sum
+		sourceColumn: longitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition dim_listing = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_listing.csv"),[Delimiter=",", Columns=21, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"listing_id", Int64.Type}, {"neighbourhood_key", Int64.Type}, {"host_type_key", Int64.Type}, {"room_type", type text}, {"property_type", type text}, {"accommodates", Int64.Type}, {"capacity_band", type text}, {"bedrooms", Int64.Type}, {"beds", Int64.Type}, {"bathrooms", type number}, {"has_shared_bath", type logical}, {"amenities_count", Int64.Type}, {"is_superhost", type logical}, {"license_status", type text}, {"has_price", type logical}, {"is_price_outlier", type logical}, {"is_mid_term", type logical}, {"is_benchmark", type logical}, {"listing_segment", type text}, {"latitude", type number}, {"longitude", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
